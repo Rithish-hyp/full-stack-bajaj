@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BFHL Graph Analyzer | SRM Engineering Challenge</title>
+  <meta name="description" content="Interactive graph hierarchy analyzer for the SRM BFHL Full Stack Engineering Challenge. Visualize tree structures, detect cycles, and explore graph components." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="app-wrapper">
+
+    <!-- ── Header ── -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/>
+              <line x1="12" y1="7" x2="5" y2="17"/><line x1="12" y1="7" x2="19" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <span class="logo-title">BFHL Analyzer</span>
+            <span class="logo-sub">SRM Engineering Challenge</span>
+          </div>
+        </div>
+        <div class="api-status" id="apiStatus">
+          <span class="status-dot"></span>
+          <span class="status-text">API Ready</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Main ── -->
+    <main class="main">
+
+      <!-- Input Panel -->
+      <section class="card input-card" id="inputSection">
+        <div class="card-header">
+          <h1 class="card-title">Graph Input</h1>
+          <p class="card-desc">Enter node relationships in <code>X-&gt;Y</code> format, comma or newline separated.</p>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label" for="nodeInput">Node Relationships</label>
+          <textarea
+            id="nodeInput"
+            class="textarea"
+            rows="6"
+            placeholder='e.g. A->B, A->C, B->D, C->E, E->F&#10;X->Y, Y->Z, Z->X&#10;P->Q, Q->R&#10;hello, 1->2'
+            spellcheck="false"
+          ></textarea>
+          <div class="input-hint">Separate multiple edges with commas or new lines. Invalid/duplicate entries are handled automatically.</div>
+        </div>
+
+        <div class="input-actions">
+          <button class="btn btn-ghost" id="clearBtn">Clear</button>
+          <button class="btn btn-ghost" id="exampleBtn">Load Example</button>
+          <button class="btn btn-primary" id="submitBtn">
+            <span class="btn-text">Analyze Graph</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- API URL config -->
+        <div class="api-config">
+          <label class="input-label" for="apiUrl">API Base URL</label>
+          <input type="text" id="apiUrl" class="input-field" value="http://localhost:5000" placeholder="https://your-api.onrender.com" />
+        </div>
+      </section>
+
+      <!-- Loading -->
+      <div class="loader-wrap" id="loader" style="display:none">
+        <div class="loader-ring"></div>
+        <span>Analyzing graph…</span>
+      </div>
+
+      <!-- Error Banner -->
+      <div class="error-banner" id="errorBanner" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/>
+        </svg>
+        <span id="errorMsg"></span>
+      </div>
+
+      <!-- Results -->
+      <div id="results" style="display:none">
+
+        <!-- Identity Card -->
+        <section class="card identity-card">
+          <div class="identity-grid" id="identityGrid"></div>
+        </section>
+
+        <!-- Summary Card -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Summary</h2>
+          </div>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </section>
+
+        <!-- Hierarchies -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Hierarchies</h2>
+            <span class="badge" id="hierarchyCount"></span>
+          </div>
+          <div class="hierarchies-grid" id="hierarchiesGrid"></div>
+        </section>
+
+        <!-- Invalid + Duplicates -->
+        <div class="two-col">
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title small">Invalid Entries</h2>
+              <span class="badge badge-red" id="invalidCount"></span>
+            </div>
+            <div id="invalidList" class="tag-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title small">Duplicate Edges</h2>
+              <span class="badge badge-amber" id="duplicateCount"></span>
+            </div>
+            <div id="duplicateList" class="tag-list"></div>
+          </section>
+        </div>
+
+        <!-- Raw JSON -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title small">Raw Response</h2>
+            <button class="btn btn-ghost btn-xs" id="copyBtn">Copy JSON</button>
+          </div>
+          <pre class="json-block" id="rawJson"></pre>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="footer">SRM BFHL Full Stack Engineering Challenge &mdash; Graph Analyzer</footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
